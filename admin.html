@@ -1,19 +1,363 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>塗塗老師｜管理員登入</title><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2gpo+qaKzzVP8qmu0ueHZIhUL0uk+ge7MQlWKBgLIoU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<style>*{box-sizing:border-box}body{margin:0;background:#eff4ff;color:#172b4d;font:16px/1.7 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}main{width:min(100%,650px);background:white;border:1px solid #d5e0f4;border-top:6px solid #164ee8;border-radius:20px;padding:clamp(24px,5vw,48px);box-shadow:0 15px 50px #163b7820}small{font-weight:700;color:#164ee8}h1{font-size:clamp(28px,5vw,38px);margin:12px 0}p{margin:12px 0}.login,button{display:inline-block;border:0;border-radius:10px;padding:13px 22px;background:#164ee8;color:white;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.login{margin:16px 0}button{font-size:15px;margin:5px 4px 5px 0;background:#eaf0ff;color:#1643ad}button:disabled{opacity:.5}a{color:#164ee8}section{border-top:1px solid #e4eaf5;margin-top:24px;padding-top:20px}h2{font-size:20px}#backup-status{font-size:15px;color:#3d5376}[hidden]{display:none!important}</style>
-<script defer src="form-drafts.js"></script><script defer src="image-assets.js"></script><script defer src="coloring-assets.js"></script><script defer src="coloring-store.js"></script><script defer src="image-store.js"></script>
-</head><body><main><small>✳ 塗塗老師 / 內容管理中心</small><h1>管理員登入</h1><p>後台已改用管理員帳號登入。登入後即可編輯、預覽及發布網頁，無需輸入 GitHub 授權碼。</p><a class="login" href="https://teacher-tutu.team-4983.chatgpt.site/admin.html" target="_top">登入管理員後台</a><p>請使用網站管理員的 ChatGPT 帳號登入。</p>
-<section id="migration" hidden><h2>保留這台裝置的舊草稿</h2><p>此瀏覽器仍有舊版草稿或尚未儲存的編輯。請先下載完整備份，再到新後台的「發布與備份」匯入。</p><button id="backup-draft" hidden>下載舊草稿與圖片</button><button id="backup-buffers" hidden>下載尚未儲存的編輯</button></section><p id="backup-status" role="status"></p><section><a href="index.html">回到塗塗老師官網</a></section></main>
-<script>window.addEventListener('DOMContentLoaded',()=>{
- const status=document.getElementById('backup-status');let draft=null;
- try{const v2=JSON.parse(localStorage.getItem('teacher-tutu-static-cms-v2')||'null'),v1=JSON.parse(localStorage.getItem('teacher-tutu-static-cms-v1')||'null');draft=v2?.data||v1;}catch{status.textContent='舊草稿無法讀取，原資料仍保留於這台裝置。';}
- const buffers=window.TutuFormBuffers?new TutuFormBuffers.Store(localStorage).all():[];
- document.getElementById('backup-draft').hidden=!draft;
- document.getElementById('backup-buffers').hidden=!buffers.length;
- if(draft||buffers.length)document.getElementById('migration').hidden=false;
- function download(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- async function backup(button,data,name){button.disabled=true;status.textContent='正在打包草稿與圖片，請稍候…';try{const result=await TutuImageStore.backup(data);download(name,result);status.textContent='備份已下載。登入新後台後，在「發布與備份」匯入此檔案。';}catch(e){status.textContent='備份未完成：'+e.message+'。原草稿仍保留，請保持這個頁面開啟。';}finally{button.disabled=false;}}
- document.getElementById('backup-draft').onclick=e=>backup(e.currentTarget,draft,'teacher-tutu-backup.json');
- document.getElementById('backup-buffers').onclick=e=>backup(e.currentTarget,{format:'tutu-form-buffers-v1',records:buffers},'teacher-tutu-unfinished-edits.json');
-});</script></body></html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>塗塗老師｜後台管理</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="admin.css?v=20261105-media-delete-ui">
+<link rel="stylesheet" href="publish-review.css?v=20261103-sync-review">
+<script defer src="data/site-data.js?v=20261115-festival-single-image"></script>
+<script defer src="content-models.js?v=20261115-christmas-works-v2"></script>
+<script defer src="form-drafts.js?v=20261104-coloring"></script>
+<script defer src="festival-model.js?v=20261115-festival-single-image"></script>
+<script defer src="category-model.js?v=20261103-sync-review"></script>
+<script defer src="media-model.js?v=20261105-media-remove-fix"></script>
+<script defer src="media-editor.js?v=20261030-report-editor"></script>
+<script defer src="report-model.js?v=20261101-report-editor-pages"></script>
+<script defer src="homepage-rich-text.js?v=20261103-rich-copy"></script>
+<script defer src="homepage-text.js?v=20261103-preview-assets-tags"></script>
+<script defer src="publish-review.js?v=20261105-media-remove-fix"></script>
+<script defer src="image-assets.js?v=20261103-preview-assets-tags"></script>
+<script defer src="image-store.js?v=20261104-coloring"></script>
+<script defer src="responsive-images.js?v=20261103-preview-assets-tags"></script>
+<script defer src="coloring-release.js?v=20261108-friends-collection2"></script><script defer src="coloring-model.js?v=20261108-friends-collection2"></script>
+<script defer src="coloring-assets.js?v=20261104-coloring"></script>
+<script defer src="coloring-store.js?v=20261104-coloring"></script>
+<script defer src="vendor/pdf-lib.min.js?v=1.17.1"></script>
+<script defer src="coloring-pdf.js?v=20261104-coloring"></script>
+<script defer src="github-cms.js?v=20261105-december-single"></script>
+<script defer src="taxonomy.js?v=20261103-preview-assets-tags"></script>
+<script defer src="admin-tags.js?v=20261103-preview-assets-tags"></script>
+<script defer src="homepage-preview.js?v=20261103-preview-assets-tags"></script>
+<script defer src="admin.js?v=20261104-coloring-sync"></script>
+<script defer src="admin-collections.js?v=20261108-principal-friends-order"></script>
+<script defer src="admin-batch.js?v=20261108-principal-friends-order"></script>
+<script defer src="admin-festivals.js?v=20261103-preview-assets-tags"></script>
+<script defer src="admin-reports.js?v=20261103-sync-review"></script>
+<script defer src="admin-coloring.js?v=20261104-coloring"></script>
+<script defer src="admin-drafts.js?v=20261104-coloring"></script>
+<script defer src="admin-publish.js?v=20261104-coloring"></script>
+<script defer src="admin-rich-text.js?v=20261103-preview-assets-tags"></script>
+<script defer src="admin-live-preview.js?v=20261103-preview-assets-tags"></script>
+<script defer src="admin-homepage.js?v=20261103-homepage-three"></script>
+<script defer src="admin-media.js?v=20261105-media-remove-fix"></script>
+<script defer src="admin-mobile.js?v=20261102-mobile-admin"></script>
+<link rel="stylesheet" href="homepage-text.css?v=20261103-rich-copy">
+<link rel="stylesheet" href="editor-enhancements.css?v=20261103-preview-assets-tags">
+<link rel="stylesheet" href="coloring.css?v=20261104-coloring">
+</head>
+<body>
+<div id="dashboard" class="dashboard">
+  <aside class="side">
+    <div class="side-brand">✳ 塗塗老師 <small>內容管理中心</small></div>
+    <label class="mobile-page-switch" for="admin-mobile-page">切換管理功能<select id="admin-mobile-page" aria-label="切換管理功能"><option value="overview">管理總覽</option></select></label>
+    <nav>
+      <button class="selected" data-page="overview">◈　總覽</button>
+      <button data-page="settings">✎　首頁編輯</button>
+      <button data-page="coloring">▤　著色本編輯</button>
+      <button data-page="news">☷　最新消息</button>
+      <button data-page="reports">▤　特別報導</button>
+      <button data-page="festivals">✿　節慶系列</button>
+      <button data-page="characters">☺　人物夥伴</button>
+      <button data-page="products">▦　LINE 貼圖</button>
+      <button data-page="gallery">▣　作品相簿</button>
+      <button data-page="media">▧　圖片素材庫</button>
+      <button data-page="categories">▤　分類管理</button>
+      <button data-page="publish">↗　發布與備份</button>
+    </nav>
+    <div class="side-foot"><a href="index.html?v=20261103-preview-assets-tags" target="_blank" rel="noopener">↗ 查看官網</a></div>
+  </aside>
+
+  <div class="content">
+    <header class="admin-header">
+      <div><small>TEACHER TUTU / CONTENT STUDIO</small><h1 id="page-title">管理總覽</h1></div>
+      <div class="header-actions"><span class="admin-state" id="connection-badge">● 尚未連線 GitHub</span><button class="primary" id="header-publish">發布與備份 ↗</button></div>
+    </header>
+    <div id="alert" role="status" aria-live="polite"></div>
+    <div id="draft-storage-warning" class="persistent-warning" role="alert" hidden></div>
+    <p id="edit-buffer-status" class="edit-buffer-status" role="status"></p>
+    <div id="form-buffer-warning" class="persistent-warning" role="alert" hidden>無法將暫存寫入此瀏覽器。內容仍保留於此頁面，請下載暫存備份並保持頁面開啟。</div>
+    <section id="form-recovery" class="form-recovery" hidden aria-labelledby="form-recovery-title">
+      <div class="recovery-heading"><h2 id="form-recovery-title">自動暫存的編輯</h2><button id="export-form-buffers" type="button" class="secondary">下載暫存備份</button></div>
+      <p>這些輸入尚未儲存到可發布的草稿。可繼續編輯，或放棄不需要的暫存。</p>
+      <div id="form-recovery-list"></div>
+    </section>
+
+    <section id="page-overview" class="page">
+      <div class="panel" style="border-left:5px solid #164ee8">
+        <span class="studio-label">WELCOME BACK</span><h2>把塗塗的新故事，帶到官網上</h2>
+        <p>編輯作品與公告 → 預覽草稿 → 發布到官網。草稿會先保存在這台裝置；完成 GitHub 授權後，就能在這裡直接發布。</p>
+        <div class="draft-strip"><span id="draft-state">正在對照官網版本…</span><span id="draft-saved"></span></div>
+      </div>
+      <div class="stats">
+        <div><span>作品總數</span><strong id="stat-works">0</strong></div>
+        <div><span>已公開作品</span><strong id="stat-published">0</strong></div>
+        <div><span>最新消息</span><strong id="stat-news">0</strong></div>
+        <div><span>作品分類</span><strong id="stat-categories">0</strong></div>
+      </div>
+      <div class="panel"><h2>快速操作</h2><div class="actions">
+        <button data-jump="settings">✎ 首頁編輯</button>
+        <button data-jump="news">＋ 發布最新消息</button>
+        <button data-jump="reports">▤ 編輯特別報導</button>
+        <button data-jump="festivals">✿ 編輯節慶系列</button>
+        <button data-jump="characters">☺ 管理人物夥伴</button>
+        <button data-jump="products">▦ 管理 LINE 貼圖</button>
+        <button data-jump="gallery">＋ 新增作品</button>
+        <button data-jump="media">▧ 圖片素材庫</button>
+        <button data-jump="categories">▤ 分類管理</button>
+        <button data-jump="publish">↗ 發布與備份</button>
+        <button id="preview-draft">◎ 預覽目前草稿</button>
+      </div></div>
+      <div class="panel"><h2>圖片展示</h2><div class="mini-gallery" id="mini-gallery"></div></div>
+    </section>
+
+    <section id="page-categories" class="page" hidden><div class="panel"><h2>分類管理</h2><p>作品相簿與 LINE 貼圖分開管理。更名、合併會同步調整所有使用該分類的資料，包括隱藏作品；儲存草稿後再預覽與發布。</p><label>管理對象<select id="category-collection"><option value="gallery">作品相簿分類</option><option value="lineProducts">LINE 貼圖分類</option></select></label><form id="category-add-form" class="category-add"><label>新增分類名稱<input id="category-new-name" required maxlength="100" placeholder="例如：世界兒童節"></label><button type="submit" id="category-add" class="primary">新增分類</button></form><div class="table-scroll"><table><thead><tr><th>分類名稱</th><th>使用筆數</th><th>管理與順序</th></tr></thead><tbody id="category-list"></tbody></table></div><p id="category-empty" hidden>尚無分類，請先新增。</p><div class="actions"><button type="button" class="secondary" data-bulk-undo>復原最近一次草稿操作</button></div><p id="bulk-history-message" class="muted"></p></div></section>
+    <section id="page-coloring" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>著色本管理</h2><p>分類整理人物篇與合集篇，調整下載清單及 PDF 頁面順序。</p></div><div class="actions"><button id="coloring-new" type="button" class="primary">＋ 新增著色本</button><button id="coloring-preview" type="button" class="secondary">預覽下載清單</button></div></div>
+      <div class="form-grid"><label>搜尋著色本<input id="coloring-search" type="search" placeholder="名稱或介紹"></label><label>分類<select id="coloring-filter"><option value="">全部分類</option><option>人物篇</option><option>合集篇</option></select></label></div><p id="coloring-count" role="status"></p>
+      <div class="table-scroll"><table><thead><tr><th>封面</th><th>書名與介紹</th><th>分類</th><th>頁數</th><th>展示狀態</th><th>排序與操作</th></tr></thead><tbody id="coloring-table"></tbody></table></div></div>
+      <form id="coloring-form" class="panel editor" hidden>
+        <h2 id="coloring-heading">新增著色本</h2><input id="coloring-id" type="hidden"><input id="coloring-existing-image" type="hidden"><input id="coloring-source" type="hidden"><input id="coloring-page-data" type="hidden" value="[]"><input id="coloring-file-size" type="hidden"><input id="coloring-image-error" type="hidden">
+        <div class="form-grid"><label>著色本名稱 *<input id="coloring-title" required maxlength="100"></label><label>著色本分類 *<select id="coloring-category" required><option>人物篇</option><option>合集篇</option></select></label></div>
+        <label>著色本介紹<textarea id="coloring-description" rows="3" maxlength="1500"></textarea></label>
+        <fieldset><legend>上傳或替換著色本</legend><div class="form-grid"><label>上傳完整 PDF<input id="coloring-pdf-file" type="file" accept=".pdf,application/pdf"><small>支援未加密 PDF，1 至 100 頁，最大 50 MB；替換會重新建立頁序。</small></label><label>或以多張著色頁組成 PDF<input id="coloring-images" type="file" multiple accept="image/png,image/jpeg"><small>PNG、JPG，每張最大 15 MB；自動組成 A4 PDF，之後可調整順序。</small></label></div></fieldset>
+        <div class="collection-image-editor"><img id="coloring-image-preview" class="collection-image-preview" alt="著色本封面預覽"><div><label>上傳封面圖片<input id="coloring-cover-file" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG、JPG、WEBP，最大 15 MB。</small></label><label>或從作品相簿選封面<select id="coloring-gallery-image"><option value="">保留目前封面</option></select></label><p id="coloring-image-warning" class="persistent-warning" hidden>封面尚未暫存完成，請重新選圖或取消換圖。</p><button id="coloring-cancel-image" type="button" class="secondary">取消本次換圖</button></div></div>
+        <fieldset><legend>著色頁順序</legend><p id="coloring-page-count" role="status"></p><p class="muted">可拖曳或按上下箭頭排序。頁面名稱只供管理辨識；儲存後下載的 PDF 會依新順序排列。</p><ol id="coloring-pages" class="coloring-pages" aria-label="著色頁排序"></ol></fieldset>
+        <div id="coloring-preview-panel" class="coloring-page-preview" hidden><h3 id="coloring-preview-heading">頁面預覽</h3><p><a id="coloring-preview-link" target="_blank" rel="noopener noreferrer">另開 PDF 預覽 ↗</a><small> 若裝置無法嵌入 PDF，請使用另開預覽。</small></p><iframe id="coloring-preview-frame" title="著色本 PDF 頁面預覽"></iframe></div>
+        <label class="check-label"><input id="coloring-published" type="checkbox" checked> 在官網提供下載</label>
+        <div class="actions"><button id="coloring-save" class="primary" type="submit">儲存著色本與頁序</button><button id="coloring-cancel" class="secondary" type="button">收起編輯</button></div>
+      </form>
+    </section>
+
+    <section id="page-gallery" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>作品相簿管理</h2><p>新增圖片會在瀏覽器中自動縮放並轉成 WEBP，嵌入匯出的資料檔。建議單次新增少量作品。</p></div><button id="new-work" class="primary">＋ 新增作品</button></div>
+      <label class="filter-row">搜尋現有作品　<input id="admin-work-search" type="search" placeholder="輸入作品名稱"></label>
+      <div class="table-scroll"><table><thead><tr><th>圖片</th><th>作品標題</th><th>類別</th><th>展示狀態</th><th>操作</th></tr></thead><tbody id="works-table"></tbody></table></div></div>
+      <form id="work-form" class="panel editor" hidden>
+        <h2 id="work-form-heading">新增作品</h2><input id="work-id" type="hidden"><input id="work-existing-image" type="hidden">
+        <div class="form-grid">
+          <label>作品名稱 *<input id="work-title" required maxlength="90"></label>
+          <label>分類<select id="work-category"><option>萬聖節</option><option>生日祝福</option><option>12年國教七年級成語</option><option>賀新年</option><option>成語</option><option>日常</option><option>角色</option><option>其他</option></select></label>
+          <label>作品系列<input id="work-series" maxlength="100" value="塗塗的日常"></label>
+          <label>圖片<img id="work-image-preview" class="collection-image-preview" alt="作品圖片預覽" hidden><input type="file" accept="image/png,image/jpeg,image/webp" id="work-file"><small>新增時必選；編輯既有作品可不換圖。</small></label>
+        </div>
+        <label>圖片／作品介紹<textarea id="work-description" rows="3" maxlength="1500"></textarea></label>
+        <button type="button" class="secondary media-picker-trigger" data-media-picker="work">▧ 從素材庫選擇作品圖片</button>
+        <input id="work-image-error" type="hidden" value=""><div id="work-image-warning" class="image-edit-warning" role="alert" hidden><p>圖片無法自動暫存，請重新選擇圖片，或取消本次換圖。</p><button id="work-cancel-image" type="button" class="secondary">取消本次換圖</button></div>
+        <div class="checks"><label><input id="work-published" type="checkbox" checked> 在官網展示</label><label><input id="work-featured" type="checkbox"> 首頁精選</label></div>
+        <div class="actions"><button class="primary" type="submit">儲存作品</button><button class="secondary" type="button" id="cancel-work">取消</button></div>
+      </form>
+    </section>
+
+    <section id="page-media" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><span class="studio-label">IMAGE LIBRARY</span><h2>圖片素材庫</h2><p>集中整理圖片，在作品、LINE 貼圖、人物與節慶重複選用。</p></div><button id="media-undo" type="button" class="secondary" disabled>復原最近一次素材操作</button></div>
+        <form id="media-upload-form"><div class="form-grid media-upload-layout"><div id="media-dropzone" class="media-dropzone" role="group" aria-labelledby="media-drop-title" aria-describedby="media-drop-help" aria-disabled="true" data-drag-active="false"><strong id="media-drop-title">將圖片拖曳到這裡</strong><p id="media-drop-help">放開滑鼠後，直接加入素材庫草稿。支援 PNG、JPG、WEBP，每次最多 10 張、每張最大 15 MB；自動縮放並保留透明背景。</p><label for="media-files">也可以選擇圖片<input id="media-files" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="media-drop-help"></label></div><label>新圖片分類<input id="media-upload-category" maxlength="80" list="media-category-options" placeholder="例如：節慶、校園、人物"><small>拖入圖片前可先填寫分類，之後也能在素材庫修改。</small></label></div><button id="media-upload" type="submit" class="primary">加入素材庫草稿</button><p class="media-upload-note">選擇檔案後請按上方按鈕加入；拖入圖片則會直接處理。素材存入草稿後，可於各編輯表單選用。</p></form>
+        <p id="media-upload-status" role="status" aria-live="polite"></p><p id="media-storage" class="muted"></p>
+      </div>
+      <div class="panel"><div class="media-filters"><label>搜尋素材<input id="media-search" type="search" placeholder="名稱、分類、圖片說明或使用位置"></label><label>分類<select id="media-category"><option value="">全部分類</option></select></label><label>使用狀態<select id="media-usage"><option value="">全部狀態</option><option value="used">使用中（含隱藏作品）</option><option value="unused">尚未使用</option></select></label></div>
+        <div class="media-batch"><label class="bulk-check"><input id="media-select-all" type="checkbox">全選目前顯示</label><strong id="media-selected-count">已勾選 0 張</strong><button id="media-clear" class="secondary" type="button">取消勾選</button><label>批次分類<input id="media-batch-category" maxlength="80" list="media-category-options" placeholder="留空可清除分類"></label><button id="media-batch-apply" class="secondary" type="button">套用分類</button><button id="media-delete" class="secondary" type="button">刪除已勾選圖片</button></div>
+        <p id="media-count" class="muted"></p><p class="muted">可在圖片下方逐張刪除，或勾選後批次刪除。使用中的圖片也可從素材庫刪除，官網既有圖片與原始圖檔仍保留。可復原最近一次操作；發布後才會更新共用素材庫。</p><div id="media-grid" class="media-grid"></div><p id="media-empty" hidden>沒有符合條件的素材。</p>
+      </div><datalist id="media-category-options"></datalist>
+    </section>
+
+    <section id="page-reports" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>特別報導管理</h2><p>每頁一篇報導，可分別編輯與預覽。新增其它頁報導會排在最後，儲存後可預覽並一鍵發布。</p></div><div class="actions"><button id="preview-reports" class="secondary" type="button">預覽特別報導</button><button id="new-report" class="primary" type="button">＋ 新增其它頁報導</button></div></div>
+      <div id="reports-sync" class="publish-summary" hidden><p id="reports-sync-message"></p><button id="sync-published-reports" class="secondary" type="button">載入官網缺少的報導</button></div><p id="reports-count" class="muted"></p><div class="table-scroll"><table><thead><tr><th>文章標題</th><th>展示狀態</th><th>管理</th></tr></thead><tbody id="reports-table"></tbody></table></div><p id="reports-empty" hidden>還沒有文章，可按「新增其它頁報導」建立。刪除所有文章並發布後，官網會顯示尚無公開報導。</p></div>
+      <form id="report-form" class="panel" hidden><h2 id="report-form-heading">編輯特別報導</h2><input id="report-id" type="hidden"><input id="report-origin-id" type="hidden">
+      <label>文章標題 *<input id="report-title" maxlength="150" required></label>
+      <div class="form-grid"><label>副標題<input id="report-subtitle" maxlength="150" placeholder="例如：12年國教七年級常用成語"></label><label>文章標籤<input id="report-label" maxlength="80" placeholder="例如：七年級成語篇 1–5"></label></div>
+      <label>摘要<textarea id="report-summary" rows="3" maxlength="1500"></textarea></label>
+      <label>文章內文 *<textarea id="report-body" rows="10" maxlength="30000" required></textarea></label><p class="muted">內文可直接換行、分段。文字會照原樣顯示，不需輸入 HTML。</p>
+      <details class="report-extra"><summary>補充段落（選填，最多三段）</summary><p class="muted">可用來介紹不同讀者、重點或教學用途；整組留空就不顯示。填寫時請一併填入段落標題與內容。</p>
+      <fieldset><legend>補充段落 1</legend><div class="form-grid"><label>段落標籤<input id="report-section-1-label" maxlength="80" placeholder="例如：給家長"></label><label>段落標題<input id="report-section-1-title" maxlength="150"></label></div><label>段落內容<textarea id="report-section-1-body" rows="5" maxlength="5000"></textarea></label></fieldset>
+      <fieldset><legend>補充段落 2</legend><div class="form-grid"><label>段落標籤<input id="report-section-2-label" maxlength="80" placeholder="例如：給家長"></label><label>段落標題<input id="report-section-2-title" maxlength="150"></label></div><label>段落內容<textarea id="report-section-2-body" rows="5" maxlength="5000"></textarea></label></fieldset>
+      <fieldset><legend>補充段落 3</legend><div class="form-grid"><label>段落標籤<input id="report-section-3-label" maxlength="80" placeholder="例如：給家長"></label><label>段落標題<input id="report-section-3-title" maxlength="150"></label></div><label>段落內容<textarea id="report-section-3-body" rows="5" maxlength="5000"></textarea></label></fieldset>
+      </details><label>結尾文字<textarea id="report-closing" rows="3" maxlength="1500"></textarea></label><div class="form-grid"><label>按鈕文字<input id="report-button-text" maxlength="80" placeholder="可留空"></label><label>按鈕連結<input id="report-button-link" maxlength="2000" placeholder="#line-catalog 或 https://…"></label></div><label class="check-label"><input id="report-published" type="checkbox" checked> 在官網顯示這篇文章</label><div class="actions"><button id="save-report" class="primary" type="submit">儲存本頁報導草稿</button><button id="cancel-report" class="secondary" type="button">取消編輯</button></div></form>
+    </section>
+
+    <section id="page-news" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>公告與最新消息</h2><p>支援日期、分類與發布狀態。</p></div><button id="new-news" class="primary">＋ 新增公告</button></div>
+      <div class="table-scroll"><table><thead><tr><th>日期</th><th>標題</th><th>分類</th><th>展示狀態</th><th>操作</th></tr></thead><tbody id="news-table"></tbody></table></div></div>
+      <form id="news-form" class="panel editor" hidden>
+        <h2 id="news-form-heading">新增公告</h2><input id="news-id" type="hidden">
+        <div class="form-grid"><label>標題 *<input id="news-title" required maxlength="150"></label><label>日期<input id="news-date" type="date" required></label><label>分類<select id="news-category"><option>網站公告</option><option>作品更新</option><option>活動消息</option></select></label></div>
+        <label>內文<textarea id="news-body" rows="6" maxlength="6000"></textarea></label>
+        <div class="checks"><label><input type="checkbox" id="news-published" checked> 在官網展示</label></div>
+        <div class="actions"><button class="primary" type="submit">儲存公告</button><button class="secondary" type="button" id="cancel-news">取消</button></div>
+      </form>
+    </section>
+
+    <section id="page-products" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>LINE 貼圖作品管理</h2><p>管理官網展示的貼圖封面、文案、分類與順序。展示或隱藏僅影響官網。</p></div><button id="new-product" class="primary">＋ 新增 LINE 貼圖</button></div>
+      <label>搜尋貼圖<input id="admin-product-search" type="search" placeholder="貼圖名稱、分類或商品編號"></label>
+      <div class="table-scroll"><table><thead><tr><th>封面</th><th>貼圖名稱</th><th>分類</th><th>展示狀態</th><th>排序與操作</th></tr></thead><tbody id="products-table"></tbody></table></div></div>
+      <form id="line-product-form" class="panel editor" hidden>
+        <h2 id="product-form-heading">新增 LINE 貼圖</h2><input id="line-product-id" type="hidden"><input id="line-product-existing-image" type="hidden">
+        <label>LINE 商品網址 *<input id="line-product-url" type="url" required maxlength="2000" placeholder="https://store.line.me/stickershop/product/商品編號/zh-Hant"><small>填寫商品網址後，請自行確認名稱與封面是否對應。</small></label>
+        <div class="form-grid"><label>貼圖名稱 *<input id="line-product-title" required maxlength="150"></label><label>分類<input id="line-product-category" list="product-category-options" maxlength="100"><datalist id="product-category-options"></datalist></label><label>作者<input id="line-product-author" maxlength="100"></label><label>從作品相簿選封面<select id="line-product-gallery-image"><option value="">保留目前圖片</option></select></label></div>
+        <div class="collection-image-editor"><img id="line-product-image-preview" class="collection-image-preview" alt="LINE 貼圖封面預覽"><label>或上傳封面<input id="line-product-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB；新增貼圖需選擇封面。</small></label></div>
+        <label>貼圖介紹<textarea id="line-product-description" rows="4" maxlength="3000"></textarea></label>
+        <button type="button" class="secondary media-picker-trigger" data-media-picker="line-product">▧ 從素材庫選擇貼圖封面</button>
+        <input id="line-product-image-error" type="hidden" value=""><div id="line-product-image-warning" class="image-edit-warning" role="alert" hidden><p>圖片無法自動暫存，請重新選擇圖片，或取消本次換圖。</p><button id="line-product-cancel-image" type="button" class="secondary">取消本次換圖</button></div>
+        <div class="checks"><label><input id="line-product-published" type="checkbox" checked> 在官網展示</label></div>
+        <fieldset><legend>同步展示</legend>
+          <label class="check-label"><input id="line-product-festival-enabled" type="checkbox"> 同步展示於節慶系列</label>
+          <p>勾選後，同一張封面會同時加入節慶系列，按鈕連到這組 LINE 貼圖。儲存並發布後，兩個區塊一起更新；取消勾選並儲存，會移除此貼圖建立的節慶項目。</p>
+          <div id="line-product-festival-fields" class="form-grid" hidden>
+            <label>節日名稱 *<input id="line-product-festival-holiday" maxlength="90" placeholder="例如：聖誕節"></label>
+            <label>節慶日期 *<input id="line-product-festival-date" type="date" min="0001-01-01" max="9999-12-31"><small>填入該年度國曆日期，供節慶系列排序。</small></label>
+          </div>
+        </fieldset>
+        <div class="actions"><button id="save-product" class="primary" type="submit">儲存 LINE 貼圖</button><button id="cancel-product" class="secondary" type="button">收起編輯</button><button id="preview-products" class="secondary" type="button">預覽已儲存貼圖</button></div>
+      </form>
+    </section>
+
+    <section id="page-characters" class="page" hidden>
+      <div class="panel"><div class="panel-head"><div><h2>人物夥伴管理</h2><p>編輯角色圖片、介紹、按鈕及展示順序。</p></div><button id="new-character" class="primary">＋ 新增人物夥伴</button></div>
+      <div class="table-scroll"><table><thead><tr><th>圖片</th><th>角色名稱</th><th>介紹</th><th>展示狀態</th><th>排序與操作</th></tr></thead><tbody id="characters-table"></tbody></table></div></div>
+      <form id="character-form" class="panel editor" hidden>
+        <h2 id="character-form-heading">新增人物夥伴</h2><input id="character-id" type="hidden"><input id="character-existing-image" type="hidden">
+        <div class="form-grid"><label>角色名稱 *<input id="character-name" required maxlength="80"></label><label>圖片說明<input id="character-image-alt" maxlength="200"></label></div>
+        <label>角色介紹<textarea id="character-description" rows="4" maxlength="1500"></textarea></label>
+        <div class="collection-image-editor"><img id="character-image-preview" class="collection-image-preview" alt="人物夥伴圖片預覽"><div><label>從作品相簿選圖<select id="character-gallery-image"><option value="">保留目前圖片</option></select></label><label>或上傳角色圖片<input id="character-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB；新增角色需選擇圖片。</small></label></div></div>
+        <div class="form-grid"><label>按鈕文字<input id="character-link-text" maxlength="80"></label><label>按鈕連結<input id="character-link" maxlength="2000" placeholder="#gallery 或 https:// 網址"></label></div>
+        <label>前往相簿時顯示的作品系列<input id="character-gallery-series" maxlength="100" list="character-series-options"><datalist id="character-series-options"></datalist><small>選填，按鈕連結為 #gallery 時生效；按鈕文字與連結都留空即可不顯示按鈕。</small></label>
+        <button type="button" class="secondary media-picker-trigger" data-media-picker="character">▧ 從素材庫選擇人物圖片</button>
+        <input id="character-image-error" type="hidden" value=""><div id="character-image-warning" class="image-edit-warning" role="alert" hidden><p>圖片無法自動暫存，請重新選擇圖片，或取消本次換圖。</p><button id="character-cancel-image" type="button" class="secondary">取消本次換圖</button></div>
+        <div class="checks"><label><input id="character-published" type="checkbox" checked> 在官網展示</label></div>
+        <div class="actions"><button id="save-character" class="primary" type="submit">儲存人物夥伴</button><button id="cancel-character" class="secondary" type="button">收起編輯</button><button id="preview-characters" class="secondary" type="button">預覽已儲存角色</button></div>
+      </form>
+    </section>
+
+    <section id="page-festivals" class="page" hidden>
+      <div class="panel"><div class="section-head"><div><span class="studio-label">FESTIVAL CALENDAR</span><h2>節慶系列與日期</h2></div><button id="new-festival" type="button" class="primary">＋ 新增節慶系列</button></div><p>依西元年／月／日順序輪播各系列封面與作品。農曆節日請填該年度對應的國曆日期。</p><p id="festival-list-count"></p><div class="table-scroll"><table><thead><tr><th>封面</th><th>節慶日期</th><th>節日與系列</th><th>展示狀態</th><th>操作</th></tr></thead><tbody id="festivals-table"></tbody></table></div><p id="festival-list-empty" hidden>尚無節慶系列，按「新增節慶系列」開始。</p><div class="actions"><button type="button" id="preview-festival" class="secondary">預覽已儲存草稿</button></div></div>
+      <form class="panel" id="festival-form" hidden>
+        <input type="hidden" id="festival-id"><input type="hidden" id="festival-origin-id"><input type="hidden" id="festival-cover-work-id"><input type="hidden" id="festival-work-ids">
+        <div class="form-grid"><label>節慶日期 *<input id="festival-date" type="date" min="0001-01-01" max="9999-12-31" required><small>依西元日期排序。原有舊系列可先留空，新系列需填寫。</small></label><label>節日名稱 *<input id="festival-holiday-name" required maxlength="90" placeholder="例如：萬聖節、聖誕節、農曆新年"></label></div>
+        <span class="studio-label">FESTIVAL COLLECTION</span><h2 id="festival-form-heading">節慶系列</h2>
+        <p>編輯官網「節慶系列」區塊。儲存後可預覽草稿，再到「發布與備份」更新官網。</p>
+        <div class="form-grid">
+          <label>主標題 *<input id="festival-title" required maxlength="90"></label>
+          <label>系列名稱<input id="festival-subtitle" maxlength="90"></label>
+        </div>
+        <label>系列介紹<textarea id="festival-description" rows="4" maxlength="1500"></textarea></label>
+        <label>祝福標籤<textarea id="festival-tags" rows="4" maxlength="500" aria-describedby="festival-tags-help"></textarea><small id="festival-tags-help">每行一個，最多 8 個，每個最多 40 字；留空可不顯示標籤。</small></label>
+        <div class="festival-image-editor">
+          <div class="festival-image-preview"><img id="festival-image-preview" alt="目前的節慶系列圖片"></div>
+          <div>
+            <input id="festival-current-image" type="hidden">
+            <label>從作品相簿選圖<select id="festival-gallery-image"><option value="">保留目前圖片</option></select><small>相簿封面會跟隨原作品更新；原作品隱藏或刪除時，封面也不播放。自行上傳的封面獨立保存。</small></label>
+            <label>或上傳新圖片<input id="festival-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB。圖片會自動縮放，保留完整比例。</small></label>
+            <label>圖片說明 *<input id="festival-image-alt" required maxlength="200"><small>描述圖中內容，協助使用螢幕閱讀器的訪客理解圖片。</small></label>
+          </div>
+        </div>
+        <div class="form-grid">
+          <label>按鈕文字 *<input id="festival-button-text" required maxlength="80"></label>
+          <label>按鈕連結 *<input id="festival-button-link" required maxlength="2000" aria-describedby="festival-link-help"><small id="festival-link-help">例如 #gallery（作品相簿）、#line-catalog（LINE 貼圖），或完整的 https:// 網址。</small></label>
+        </div>
+        <button type="button" class="secondary media-picker-trigger" data-media-picker="festival">▧ 從素材庫選擇節慶封面</button>
+        <input id="festival-image-error" type="hidden" value=""><div id="festival-image-warning" class="image-edit-warning" role="alert" hidden><p>圖片無法自動暫存，請重新選擇圖片，或取消本次換圖。</p><button id="festival-cancel-image" type="button" class="secondary">取消本次換圖</button></div>
+        <fieldset class="festival-work-picker"><legend>選擇這個系列要輪播的作品</legend><p>可先到「作品相簿」新增圖片，再回來勾選。前台只播放展示中的作品，封面圖片不會重複播放。</p><p id="festival-work-count"></p><div id="festival-selected-works"></div><div id="festival-work-options" class="festival-work-options"></div></fieldset>
+        <label class="checkbox"><input id="festival-published" type="checkbox" checked>在官網展示此系列</label>
+        <div class="actions"><button id="save-festival" type="submit" class="primary">儲存節慶系列</button><button id="cancel-festival" type="button" class="secondary">收起編輯</button><button type="button" class="secondary" data-jump="publish">前往發布與備份</button></div>
+      </form>
+    </section>
+
+    <section id="page-settings" class="page" hidden>
+      <form class="panel" id="settings-form"><h2>首頁編輯</h2><p>依輪播順序編輯三組首頁介紹，每組可新增多段內文、設定文字特效、加入超連結及修改搭配圖片。儲存後可預覽，再到「發布與備份」更新官網。</p>
+        <label>品牌短句<input id="settings-tagline" maxlength="150"><small>顯示於官網頁首品牌區。</small></label><p id="homepage-tagline-preview" class="homepage-tagline-preview"></p>
+        <section id="homepage-live-preview" class="homepage-live-preview" hidden aria-label="首頁即時預覽">
+          <div class="homepage-live-toolbar"><label>預覽篇數<select id="homepage-live-slide"><option value="1">首頁介紹 1</option><option value="2">首頁介紹 2</option><option value="3">首頁介紹 3</option></select></label><button type="button" class="secondary" data-preview-device="mobile">手機</button><button type="button" class="secondary" data-preview-device="desktop">電腦</button><button type="button" class="secondary" id="homepage-live-close">收起預覽</button></div>
+          <p id="homepage-live-status" role="status">預覽目前編輯內容，尚未發布。</p><div id="homepage-live-viewport" class="homepage-live-viewport"><iframe id="homepage-live-frame" title="首頁即時預覽" referrerpolicy="same-origin"></iframe></div>
+        </section>
+        <fieldset id="homepage-editor"><legend>首頁介紹 1</legend>
+          <input id="settings-heroDescription" type="hidden"><input id="settings-heroTextBlocks" type="hidden">
+          <div id="homepage-1-blocks" class="homepage-blocks"></div><button id="homepage-1-add-block" class="secondary" type="button">＋ 新增其他內文</button><p class="muted">每組最多 20 段；每段可選擇文字大小、特效、底線與背景色。超連結請同時填寫文字及網址。</p>
+          <input id="settings-heroImage" type="hidden">
+          <div class="form-grid"><div><img id="homepage-1-image-preview" class="collection-image-preview" alt="首頁介紹 1 搭配圖片" style="max-height:280px;object-fit:contain">
+          <label>上傳搭配圖片<input id="homepage-1-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB，會自動縮放並保留透明背景。</small></label>
+          <label>或從圖片素材庫選擇<select id="homepage-1-media"><option value="">選擇素材（保留目前圖片）</option></select></label>
+          <button id="homepage-1-reset" type="button" class="secondary">取消本次換圖</button><p id="homepage-1-status" role="status" aria-live="polite"></p></div>
+          <div><h3>內文預覽</h3><div id="homepage-preview-description" class="homepage-preview-description homepage-copy"></div></div></div>
+        </fieldset>
+        <fieldset id="homepage-editor-2"><legend>首頁介紹 2</legend>
+          <input id="settings-hero2Description" type="hidden"><input id="settings-hero2TextBlocks" type="hidden">
+          <div id="homepage-2-blocks" class="homepage-blocks"></div><button id="homepage-2-add-block" class="secondary" type="button">＋ 新增其他內文</button><p class="muted">每組最多 20 段；每段可選擇文字大小、特效、底線與背景色。超連結請同時填寫文字及網址。</p>
+          <input id="settings-hero2Image" type="hidden">
+          <div class="form-grid"><div><img id="homepage-2-image-preview" class="collection-image-preview" alt="首頁介紹 2 搭配圖片" style="max-height:280px;object-fit:contain">
+          <label>上傳搭配圖片<input id="homepage-2-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB，會自動縮放並保留透明背景。</small></label>
+          <label>或從圖片素材庫選擇<select id="homepage-2-media"><option value="">選擇素材（保留目前圖片）</option></select></label>
+          <button id="homepage-2-reset" type="button" class="secondary">取消本次換圖</button><p id="homepage-2-status" role="status" aria-live="polite"></p></div>
+          <div><h3>內文預覽</h3><div id="homepage-preview-description-2" class="homepage-preview-description homepage-copy"></div></div></div>
+        </fieldset>
+        <fieldset id="homepage-editor-3"><legend>首頁介紹 3</legend>
+          <input id="settings-hero3Description" type="hidden"><input id="settings-hero3TextBlocks" type="hidden">
+          <div id="homepage-3-blocks" class="homepage-blocks"></div><button id="homepage-3-add-block" class="secondary" type="button">＋ 新增其他內文</button><p class="muted">每組最多 20 段；每段可選擇文字大小、特效、底線與背景色。超連結請同時填寫文字及網址。</p>
+          <input id="settings-hero3Image" type="hidden">
+          <div class="form-grid"><div><img id="homepage-3-image-preview" class="collection-image-preview" alt="首頁介紹 3 搭配圖片" style="max-height:280px;object-fit:contain">
+          <label>上傳搭配圖片<input id="homepage-3-file" type="file" accept="image/png,image/jpeg,image/webp"><small>支援 PNG、JPG、WEBP，最大 15 MB，會自動縮放並保留透明背景。</small></label>
+          <label>或從圖片素材庫選擇<select id="homepage-3-media"><option value="">選擇素材（保留目前圖片）</option></select></label>
+          <button id="homepage-3-reset" type="button" class="secondary">取消本次換圖</button><p id="homepage-3-status" role="status" aria-live="polite"></p></div>
+          <div><h3>內文預覽</h3><div id="homepage-preview-description-3" class="homepage-preview-description homepage-copy"></div></div></div>
+        </fieldset>
+        <div class="actions"><button type="submit" class="primary">儲存首頁介紹</button><button type="button" class="secondary" id="preview-homepage-copy">預覽完整首頁與特效</button><button type="button" class="secondary" data-jump="publish">前往預覽與發布</button></div>
+      </form>
+    </section>
+
+    <section id="page-publish" class="page" hidden>
+      <div class="publish-layout">
+        <div class="panel connection-panel">
+          <span class="studio-label">01 / CONNECT</span><h2>連線 GitHub</h2>
+          <p>發布目的地：<b>yilong691111 / teacher-tutu</b></p>
+          <form id="github-connect-form" autocomplete="off">
+            <label for="github-token">GitHub 授權碼（fine-grained token）</label>
+            <input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="僅貼在這裡，請勿傳到對話中" required>
+            <div class="actions"><button type="submit" class="primary" id="github-connect">連線 GitHub</button><button type="button" id="github-disconnect" class="secondary" hidden>中斷連線</button></div>
+          </form>
+          <p id="github-connection-message" role="status">尚未連線。你仍可編輯、預覽與備份草稿。</p>
+          <small class="security-note">授權碼只用於向 GitHub 驗證，不會存入網站、備份檔或瀏覽器儲存空間。重新整理頁面後需再次連線。</small>
+          <details class="setup-guide"><summary>第一次使用：建立授權碼</summary>
+            <ol><li>使用 <b>yilong691111</b> 登入 GitHub，開啟下方授權設定。</li><li>Repository access 選 <b>Only select repositories</b>，只選 <b>teacher-tutu</b>。</li><li>確認 Repository permissions 的 <b>Contents</b> 為 <b>Read and write</b>；其他權限維持預設。</li><li>確認有效期限後按 <b>Generate token</b>，複製產生的授權碼並貼回上方欄位。</li></ol>
+            <a class="text-link" href="https://github.com/settings/personal-access-tokens/new?name=Teacher%20Tutu%20CMS&amp;target_name=yilong691111&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">開啟 GitHub 授權設定 ↗</a>
+          </details>
+        </div>
+        <div class="panel online-publish">
+          <span class="studio-label">02 / PUBLISH</span><h2>發布到官網</h2>
+          <p>確認草稿後按發布，網站內容會自動提交到 GitHub，再由 Pages 更新官網。</p>
+          <div id="publish-summary" class="publish-summary"></div>
+          <h3>本次變更明細</h3><p class="muted">對照已讀取的官網版本與已儲存草稿，列出各區內容及貼圖連動的節慶變更；尚未儲存的表單不會列入。</p>
+          <div id="publish-change-details" class="publish-change-details" aria-live="polite"></div>
+          <div class="actions"><button id="github-publish" class="primary" disabled>↗ 發布到官網</button><button id="preview-publish" class="secondary">◎ 預覽草稿</button></div>
+          <div id="github-progress" class="publish-progress" role="status" aria-live="polite">正在讀取官網版本…</div>
+          <div class="actions status-actions"><button id="github-refresh-status" class="secondary" hidden>重新確認發布狀態</button><button id="github-check-submission" class="secondary" hidden>確認提交結果</button><a id="github-run-link" class="text-link" target="_blank" rel="noopener noreferrer" hidden>查看 GitHub 建置紀錄 ↗</a></div>
+          <a class="text-link" href="index.html?v=20261103-preview-assets-tags" target="_blank" rel="noopener">開啟官網 ↗</a>
+          <hr><h3>同步官網內容</h3><p>換電腦或遇到版本衝突時，先下載草稿備份，再讀取最新官網。</p>
+          <div class="actions"><button id="github-reload" class="secondary">重新讀取官網</button><button id="github-adopt-local" class="secondary" hidden>採用本機草稿</button></div>
+          <small class="security-note">本網站的 GitHub 專案為公開。關閉「在官網展示」只會隱藏前台項目，內容仍會提交至公開專案，請勿放入私密資料。</small>
+        </div>
+      </div>
+      <div class="panel publish-check"><h2>內容檢查</h2><div id="publish-checks" class="check-grid"></div></div>
+      <div class="panel"><h2>備份與手動發布</h2><p>保留一份自己的備份。需要手動更新時，下載 site-data.js，再覆蓋 GitHub 專案的 data/site-data.js。</p><div class="actions"><button id="export-js" class="secondary">⇩ 下載 site-data.js</button><button id="export-json" class="secondary">⇩ 下載完整備份 JSON</button></div></div>
+      <div class="panel"><h2>匯入現有資料</h2><p>如果換電腦，先從 GitHub 下載目前的 <b>data/site-data.js</b> 或使用之前備份的 JSON，再從這裡匯入。</p>
+        <input id="import-file" type="file" accept=".js,.json,application/json,text/javascript">
+        <div class="actions"><button id="import-data" class="primary">匯入資料</button><button id="reset-bootstrap" class="secondary">還原目前網站資料</button></div>
+      </div>
+      <div class="panel"><h2>本機草稿</h2><p>每次儲存都會同步寫入瀏覽器 localStorage。清除瀏覽器資料前，請先下載備份。</p><div class="actions"><button id="clear-local" class="danger">清除本機草稿</button></div></div>
+    </section>
+  </div>
+</div>
+<div id="editor-save-status" class="editor-save-mask" role="status" aria-live="polite" hidden><div>正在處理圖片、PDF 與儲存編輯，請稍候…</div></div>
+<dialog id="confirm-dialog"><h3>確定要刪除嗎？</h3><p>刪除後仍可從備份檔復原。</p><div class="actions"><button id="confirm-delete" class="danger">確認刪除</button><button id="cancel-delete" class="secondary">取消</button></div></dialog>
+<dialog id="publish-confirm" aria-labelledby="publish-confirm-title"><h2 id="publish-confirm-title">發布這份草稿？</h2><p id="publish-confirm-summary"></p><div id="publish-confirm-changes" class="publish-change-details"></div><p>確認後會更新公開官網。GitHub Pages 完成建置後，訪客才會看到新內容。</p><div class="actions"><button id="publish-confirm-go" class="primary">確認發布</button><button id="publish-confirm-cancel" class="secondary">繼續編輯</button></div></dialog>
+
+<dialog id="media-detail-dialog" class="media-dialog" aria-labelledby="media-detail-title">
+  <div class="media-dialog-head"><h2 id="media-detail-title">素材詳情</h2><button id="media-detail-close" type="button" class="secondary">關閉</button></div>
+  <div class="media-detail-layout"><div class="media-large-preview"><img id="media-detail-image" alt="素材圖片預覽"></div><div><p id="media-detail-info" class="muted"></p><h3>使用位置</h3><ul id="media-detail-uses"></ul><form id="media-metadata-form"><label>素材名稱 *<input id="media-name" required maxlength="120"></label><label>素材分類<input id="media-meta-category" maxlength="80" list="media-category-options"></label><label>圖片說明<textarea id="media-alt" rows="3" maxlength="200"></textarea></label><p class="muted">只整理素材庫資料，不會更動官網既有圖片或文字。關閉會放棄尚未儲存的素材說明。</p><div class="actions"><button id="media-save" type="submit" class="primary">儲存素材資料</button><a id="media-download" class="secondary" download>下載圖片</a><button id="media-detail-delete" type="button" class="secondary media-delete-button" aria-describedby="media-delete-help">刪除圖片</button></div><p id="media-delete-help" class="muted" role="status"></p></form></div></div>
+</dialog>
+<dialog id="media-picker-dialog" class="media-dialog" aria-labelledby="media-picker-title"><div class="media-dialog-head"><div><h2 id="media-picker-title">從素材庫選圖</h2><p>選取後先保留在編輯表單，儲存並發布後才會更新官網。</p></div><button id="media-picker-close" class="secondary" type="button">取消選圖</button></div><div class="media-filters"><label>搜尋圖片<input id="media-picker-search" type="search" placeholder="名稱、分類或說明"></label><label>圖片分類<select id="media-picker-category"><option value="">全部分類</option></select></label></div><p id="media-picker-count" class="muted"></p><div id="media-picker-grid" class="media-grid"></div></dialog>
+
+</body></html>
+
+
