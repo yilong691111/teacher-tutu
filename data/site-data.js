@@ -150,6 +150,105 @@ window.TUTU_BOOTSTRAP = {
   ],
   "lineProducts": [
     {
+      "id": "38053435",
+      "title": "小藍姐姐的負能量",
+      "category": "日常",
+      "description": "用小藍姐姐的藍色蠟筆表情，說出社交已超載、需要休息的時候。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/38053435/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38053435/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/38053435/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-11-27",
+      "published": true,
+      "catalogTags": {
+        "topic": "daily",
+        "characters": [
+          "小藍姐姐"
+        ],
+        "holidays": [],
+        "situations": [
+          "心情",
+          "日常"
+        ]
+      }
+    },
+    {
+      "id": "37988109",
+      "title": "小藍的懶人生活記錄",
+      "category": "日常",
+      "description": "今天先放空！用小藍姐姐的慵懶表情，替日常聊天留一點喘息空間。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/37988109/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37988109/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/37988109/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-11-27",
+      "published": true,
+      "catalogTags": {
+        "topic": "daily",
+        "characters": [
+          "小藍姐姐"
+        ],
+        "holidays": [],
+        "situations": [
+          "休息",
+          "日常"
+        ]
+      }
+    },
+    {
+      "id": "37958263",
+      "title": "藍寶、桃寶陪你過耶誕",
+      "category": "聖誕節",
+      "description": "相約耶誕，讓藍寶和桃寶陪你送上節日祝福。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/37958263/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37958263/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/37958263/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-11-27",
+      "published": true,
+      "catalogTags": {
+        "topic": "festive",
+        "characters": [
+          "藍寶",
+          "桃寶"
+        ],
+        "holidays": [
+          "聖誕節"
+        ],
+        "situations": [
+          "祝福",
+          "陪伴"
+        ]
+      }
+    },
+    {
+      "id": "37675366",
+      "title": "塗塗 11/13 世界善良日",
+      "category": "其他節慶",
+      "description": "11／13 世界善良日，用一張貼圖把善意送給身邊的人。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/37675366/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37675366/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/37675366/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-11-27",
+      "published": true,
+      "catalogTags": {
+        "topic": "festive",
+        "characters": [],
+        "holidays": [
+          "世界善良日"
+        ],
+        "situations": [
+          "祝福",
+          "鼓勵"
+        ]
+      }
+    },
+    {
       "id": "37744779",
       "title": "塗塗  小藍姐姐療癒篇",
       "author": "塗塗老師",
@@ -1096,6 +1195,38 @@ window.TUTU_BOOTSTRAP = {
       "name": "聖誕節第五輯｜有你最暖",
       "category": "節慶素材",
       "alt": "藍寶與桃寶穿著節慶服裝，站在聖誕樹與大禮物旁，藍色蠟筆字寫著「有你最暖」。"
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38053435/LINEStorePC/main.png?v=1",
+      "name": "小藍姐姐的負能量",
+      "category": "LINE 貼圖",
+      "alt": "小藍姐姐的負能量 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37988109/LINEStorePC/main.png?v=1",
+      "name": "小藍的懶人生活記錄",
+      "category": "LINE 貼圖",
+      "alt": "小藍的懶人生活記錄 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37958263/LINEStorePC/main.png?v=1",
+      "name": "藍寶、桃寶陪你過耶誕",
+      "category": "LINE 貼圖",
+      "alt": "藍寶、桃寶陪你過耶誕 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/37675366/LINEStorePC/main.png?v=1",
+      "name": "塗塗 11/13 世界善良日",
+      "category": "LINE 貼圖",
+      "alt": "塗塗 11/13 世界善良日 貼圖封面",
+      "width": 240,
+      "height": 240
     }
   ],
   "characterRevision": "20261108-principal-friends-v1",
@@ -1666,5 +1797,6 @@ window.TUTU_BOOTSTRAP = {
   "coloringAdditionsRevision": "20261108-friends-collection2-v1",
   "characterProfilesRevision": "20261108-character-profiles-v1",
   "christmasWorksRevision": "20261115-christmas-works-v2",
-  "festivalSingleImageRevision": "20261115-festival-single-image-v1"
+  "festivalSingleImageRevision": "20261115-festival-single-image-v1",
+  "lineStoreAdditionsRevision": "20261127-line-catalog-v1"
 };

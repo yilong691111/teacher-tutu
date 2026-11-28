@@ -2,6 +2,9 @@
 (function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TutuContent=api;})(typeof window==='undefined'?globalThis:window,function(){
  'use strict';
  const imagePattern=/^(?:assets\/(?:works\/[\w-]+|[\w-]+)\.(?:webp|jpe?g|png)|data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=\r\n]+)$/;
+ const lineStoreProductIds=new Set(['38053435','37988109','37958263','37675366']);
+ const lineStoreCoverUrls=new Set([...lineStoreProductIds].map(id=>'https://stickershop.line-scdn.net/stickershop/v1/product/'+id+'/LINEStorePC/main.png?v=1'));
+ const isLineStoreCover=value=>lineStoreCoverUrls.has(value);
  const defaultCharacters=Object.freeze([
   {id:'boy',name:'男塗塗',description:'活潑、好奇，總想第一個探索新鮮事。',image:'assets/tutu-boy.webp',imageAlt:'男塗塗',tone:'ice',published:true},
   {id:'girl',name:'女塗塗',description:'開朗、熱情，喜歡把祝福送給每個人。',image:'assets/tutu-girl.webp',imageAlt:'女塗塗',tone:'pink',published:true},
@@ -70,10 +73,24 @@
   });
   return {...local,lineProducts,gallery,festivals,catalogRevision:revision};
  }
+ // Bring this release's additions into older drafts once, without overwriting edits.
+ function syncLineStoreAdditions(local,published){
+  const revision='20261127-line-catalog-v1';
+  if(!local||published?.lineStoreAdditionsRevision!==revision||local.lineStoreAdditionsRevision===revision||!Array.isArray(published.lineProducts))return local;
+  const current=local.lineProducts;
+  if(current!==undefined&&!Array.isArray(current))return local;
+  const saved=new Set((current||[]).map(p=>p.id));
+  const added=current?.length===0?[]:published.lineProducts.filter(p=>lineStoreProductIds.has(p.id)&&!saved.has(p.id));
+  const lineProducts=current===undefined?structuredClone(published.lineProducts):[...structuredClone(added),...current];
+  const paths=new Set(added.map(p=>p.image));
+  const media=local.mediaLibrary||[], known=new Set(Array.isArray(media)?media.map(m=>m.image):[]);
+  const covers=Array.isArray(media)?(published.mediaLibrary||[]).filter(m=>paths.has(m.image)&&!known.has(m.image)):[];
+  return {...local,lineProducts,...(covers.length?{mediaLibrary:[...media,...structuredClone(covers)]}:{}),lineStoreAdditionsRevision:revision};
+ }
  function syncPublishedCatalog(local,published){
   local=syncLegacyCatalog(local,published);
   const revision='20261115-christmas-works-v2';
-  if(!local||published?.christmasWorksRevision!==revision||local.christmasWorksRevision===revision)return local;
+  if(!local||published?.christmasWorksRevision!==revision||local.christmasWorksRevision===revision)return syncLineStoreAdditions(local,published);
   const works=(published.gallery||[]).filter(w=>/^christmas-20261115-\d{2}$/.test(w.id)),images=new Set(works.map(w=>w.image));
   const gallery=Array.isArray(local.gallery)?local.gallery.slice():structuredClone(published.gallery||[]),known=new Set(gallery.map(w=>w.id));
   gallery.push(...structuredClone(works.filter(w=>!known.has(w.id))));
@@ -95,9 +112,9 @@
   mediaLibrary.push(...structuredClone((published.mediaLibrary||[]).filter(m=>images.has(m.image)&&!saved.has(m.image))));
   const product=published.lineProducts?.find(p=>p.id==='37513322');
   const productUpdate=Array.isArray(local.lineProducts)?{lineProducts:local.lineProducts.map(p=>p.id===product?.id&&!p.catalogTags&&product.catalogTags?{...p,catalogTags:structuredClone(product.catalogTags)}:p)}:{};
-  return {...local,...productUpdate,gallery,festivals,mediaLibrary,christmasWorksRevision:revision};
+  return syncLineStoreAdditions({...local,...productUpdate,gallery,festivals,mediaLibrary,christmasWorksRevision:revision},published);
  }
- const safeImage=value=>typeof value==='string'&&imagePattern.test(value);
+ const safeImage=value=>typeof value==='string'&&(imagePattern.test(value)||isLineStoreCover(value));
  function safeLink(value){
   if(typeof value!=='string'||!value||value.length>2000||/\s/.test(value))return false;
   if(['#top','#about','#characters','#gallery','#news','#series','#line','#line-catalog','#contact'].includes(value))return true;
@@ -155,5 +172,5 @@
   const result=list.slice(),index=result.findIndex(x=>x.id===id),target=direction==='top'?0:direction==='bottom'?result.length-1:index+direction;
   if(index>=0&&target>=0&&target<result.length)result.splice(target,0,result.splice(index,1)[0]);return result;
  }
- return {defaultCharacters,charactersFor,syncPublishedCharacters,syncPublishedCatalog,safeImage,safeLink,productFromUrl,saveProduct,saveCharacter,moveItem,validateCollections};
+ return {defaultCharacters,charactersFor,syncPublishedCharacters,syncPublishedCatalog,safeImage,isLineStoreCover,safeLink,productFromUrl,saveProduct,saveCharacter,moveItem,validateCollections};
 });
