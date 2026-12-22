@@ -125,9 +125,9 @@
     response=await this.fetch('https://api.github.com'+path,{method,headers,body:body?JSON.stringify(body):undefined,signal:controller.signal,cache:'no-store',credentials:'omit',redirect:'error'});
     if(!response.ok){
      const status=response.status;
-     if(status===401)throw error('授權碼無效或已到期，請重新連線。','auth');
-     if(status===403||status===404)throw error('無法存取專案。請確認授權碼選取 teacher-tutu，並開啟 Contents：Read and write 權限。','permission');
-     if(status===409||status===422)throw error('GitHub 已有較新的版本或拒絕這次更新；草稿已保留，請先重新讀取官網資料。','conflict');
+     if(status===401)throw error('授權碼無效或可能已過期。請在 GitHub 重新建立 fine-grained token（Repository access 只選 teacher-tutu、Contents 設 Read and write），再回來重新連線。','auth');
+     if(status===403||status===404)throw error('無法存取專案，授權碼可能已過期或權限不足。請確認 token 只選取 teacher-tutu，並開啟 Contents：Read and write 權限；若已過期，請重新建立 fine-grained token 後再連線。','permission');
+     if(status===409||status===422)throw error('GitHub 已有較新的版本或拒絕這次更新，草稿已保留。請依序處理：1 下載完整備份 JSON；2 按「重新讀取官網」取得最新版；3 把修改補回後再發布。','conflict');
      if(status===429)throw error('GitHub 要求稍後再試。草稿仍保留在此頁面。','rate');
      throw error('GitHub 暫時無法完成要求（'+status+'），請稍後再試。','api');
     }
@@ -160,7 +160,7 @@
    if(!baseBlob)throw error('請先讀取官網最新版本。','conflict');
    validateData(data);
    const snapshot=await this.loadSnapshot();
-   if(snapshot.baseBlob!==baseBlob)throw error('官網已有新的內容，已停止發布以保護其他修改。請先備份草稿，再讀取最新官網。','conflict');
+   if(snapshot.baseBlob!==baseBlob)throw error('官網已有新的內容，已停止發布以保護其他修改。請依序處理：1 下載完整備份 JSON；2 按「重新讀取官網」取得最新版；3 把修改補回後再發布。','conflict');
    const prepared=this.assets?await this.assets.prepare(data,snapshot.data):{data,files:[]};
    const js=serializeData(prepared.data),json=JSON.stringify(prepared.data,null,2)+'\n';
    const head=await this.request('/repos/'+REPO+'/git/commits/'+snapshot.head);

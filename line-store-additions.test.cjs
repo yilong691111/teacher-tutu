@@ -4,15 +4,15 @@ const fs=require('node:fs');
 const cms=require('./github-cms.js');
 const content=require('./content-models.js');
 const taxonomy=require('./taxonomy.js');
-const ids=['38053435','37988109','37958263','37675366'];
+const ids=['38750667','38610942','38431784','38053435','37988109','37958263','37675366'];
 const cover=id=>'https://stickershop.line-scdn.net/stickershop/v1/product/'+id+'/LINEStorePC/main.png?v=1';
 const read=()=>cms.parseData(fs.readFileSync('data/site-data.js','utf8'));
 const oldDraft=()=>{const p=read(); delete p.lineStoreAdditionsRevision;p.lineProducts=p.lineProducts.filter(x=>!ids.includes(x.id)); p.mediaLibrary=p.mediaLibrary.filter(x=>!ids.some(id=>x.image===cover(id)));return p;};
-test('shared data has 36 unique products, valid links, official LINE covers and usable tags',()=>{
+test('shared data has 39 unique products, valid links, official LINE covers and usable tags',()=>{
  const p=read();assert.deepEqual(p,JSON.parse(fs.readFileSync('data/site.json','utf8')));
- assert.equal(p.lineProducts.length,36);assert.equal(new Set(p.lineProducts.map(x=>x.id)).size,36);
- assert.deepEqual(p.lineProducts.slice(0,4).map(x=>x.id),ids);
- for(const x of p.lineProducts.slice(0,4)){
+ assert.equal(p.lineProducts.length,39);assert.equal(new Set(p.lineProducts.map(x=>x.id)).size,39);
+ assert.deepEqual(p.lineProducts.slice(0,7).map(x=>x.id),ids);
+ for(const x of p.lineProducts.slice(0,7)){
   assert.equal(content.productFromUrl(x.url).id,x.id);
   assert.equal(x.image,cover(x.id));
   assert.equal(x.image,x.sourceImageUrl);
@@ -23,12 +23,12 @@ test('shared data has 36 unique products, valid links, official LINE covers and 
   assert.equal(x.published,true);
   taxonomy.check(x.catalogTags);
  }
- assert.ok(taxonomy.matches(p.lineProducts[2],{character:'藍寶',holiday:'聖誕節'}));
- assert.ok(taxonomy.matches(p.lineProducts[3],{holiday:'世界善良日'}));
+ assert.ok(taxonomy.matches(p.lineProducts[5],{character:'藍寶',holiday:'聖誕節'}));
+ assert.ok(taxonomy.matches(p.lineProducts[6],{holiday:'世界善良日'}));
  for(const file of ['index.html','admin.html']){
   const html=fs.readFileSync(file,'utf8');
-  assert.match(html,/data\/site-data\.js\?v=20261127-line-catalog-v1/);
-  assert.match(html,/content-models\.js\?v=20261127-line-catalog-v1/);
+  assert.match(html,/data\/site-data\.js\?v=20261222-line-catalog-v2/);
+  assert.match(html,/content-models\.js\?v=20261222-line-catalog-v2/);
  }
 });
 test('older admin drafts inherit only missing products and cover media, safely and once',()=>{
@@ -37,8 +37,8 @@ test('older admin drafts inherit only missing products and cover media, safely a
  d.settings.tagline='草稿文字'; d.festivals[0].published=false;
  const snapshot=structuredClone(d);
  const result=cms.hydrateDraft(d,p);
- assert.deepEqual(result.lineProducts.slice(0,3).map(x=>x.id),ids.slice(1));
- assert.deepEqual(result.lineProducts.slice(3),d.lineProducts);
+ assert.deepEqual(result.lineProducts.slice(0,6).map(x=>x.id),ids.slice(1));
+ assert.deepEqual(result.lineProducts.slice(6),d.lineProducts);
  assert.deepEqual(result.settings,d.settings);assert.deepEqual(result.festivals,d.festivals);
  assert.deepEqual(d,snapshot);
  result.lineProducts.splice(0,1);result.mediaLibrary.pop();
