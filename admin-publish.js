@@ -82,7 +82,7 @@
    if(pending?.commit!==expected)return;
    setRunLink(result.url);
    if(result.state==='succeeded'){
-    status('✓ GitHub Pages 已完成部署，官網已更新。可按「開啟官網」查看。','succeeded');
+    status('✓ GitHub Pages 已完成部署，官網已更新。可按「開啟官網」查看，並建議下載一份完整備份 JSON 留存。','succeeded');
     $('#github-refresh-status').hidden=true;savePending(null);return;
    }
    if(result.state==='failed'){
@@ -156,7 +156,7 @@
    recordBase(snapshot);saveLocal();savePending({...pending,uncertain:false});pollCount=0;
    status('已確認內容成功提交，正在查詢部署。','building');await checkDeployment();
   }else if(snapshot.baseBlob===baseBlob){savePending(null);status('已確認這次內容尚未出現在官網分支。草稿已保留，可重新發布。');}
-  else{conflicted=true;savePending(null);status('GitHub 已有不同的新版內容。請備份草稿並重新讀取官網。','conflict');}
+  else{conflicted=true;savePending(null);status('GitHub 已有不同的新版內容。請依序處理：1 下載完整備份 JSON；2 按「重新讀取官網」取得最新版；3 把修改補回後再發布。','conflict');}
  });
  $('#github-refresh-status').onclick=()=>{pollCount=0;checkDeployment();};
  window.addEventListener('beforeunload',e=>{if(busy||!$('#draft-storage-warning').hidden){e.preventDefault();e.returnValue='';}});

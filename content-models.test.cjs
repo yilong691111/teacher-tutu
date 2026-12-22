@@ -32,9 +32,9 @@ test('changing product identity removes stale source verification claims',()=>{
 
 test('legacy characters retain four defaults while an explicit empty collection stays empty',()=>{
  assert.equal(typeof m.charactersFor,'function');
- const old=m.charactersFor({});assert.deepEqual(old.map(c=>c.name),['男塗塗','女塗塗','小藍姐姐','藍田老師']);
+ const old=m.charactersFor({});assert.deepEqual(old.map(c=>c.name),['藍寶','桃寶','小藍姐姐','藍田老師']);
  assert.equal(old.find(c=>c.id==='lantian').gallerySeries,'藍田老師的教學日常');
- old[0].name='修改測試';assert.equal(m.charactersFor({})[0].name,'男塗塗');
+ old[0].name='修改測試';assert.equal(m.charactersFor({})[0].name,'藍寶');
  assert.deepEqual(m.charactersFor({characters:[]}),[]);
 });
 

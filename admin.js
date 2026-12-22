@@ -49,7 +49,7 @@ function uniqueId(prefix,list){let i=Date.now().toString(36),id=prefix+i;while(l
 function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('圖片讀取失敗'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('圖片格式無法處理'));img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/webp',.86));};img.src=reader.result;};reader.readAsDataURL(file);}).then(image=>window.TutuImageStore?window.TutuImageStore.stage(image):image);}
 function download(name,text,type='text/plain;charset=utf-8'){const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 async function exportJS(){try{if(window.TutuImageStore&&(await window.TutuImageStore.pending(site)).files.length){toast('這份草稿有尚未發布的獨立圖檔或著色本 PDF，請使用「發布到官網」或下載包含圖片的完整備份。',true);return;}download('site-data.js','window.TUTU_BOOTSTRAP = '+JSON.stringify(site,null,2)+';\n','text/javascript;charset=utf-8');toast('site-data.js 已下載。請覆蓋 GitHub 的 data/site-data.js。');}catch(err){toast(err.message,true);}}
-async function exportJSON(){try{const data=window.TutuImageStore?await window.TutuImageStore.backup(site):site;download('teacher-tutu-backup.json',JSON.stringify(data,null,2),'application/json;charset=utf-8');toast('完整備份已下載，包含這份草稿使用的圖片與著色本 PDF。');}catch(err){toast('備份未完成：'+err.message,true);}}
+async function exportJSON(){try{const data=window.TutuImageStore?await window.TutuImageStore.backup(site):site;download('teacher-tutu-backup.json',JSON.stringify(data,null,2),'application/json;charset=utf-8');try{localStorage.setItem(BACKUP_KEY,String(Date.now()));}catch{}renderPublishChecks();toast('完整備份已下載，包含這份草稿使用的圖片與著色本 PDF。');}catch(err){toast('備份未完成：'+err.message,true);}}
 function parseImported(text,name){if(name.toLowerCase().endsWith('.json'))return JSON.parse(text);const m=text.match(/window\.TUTU_BOOTSTRAP\s*=\s*([\s\S]*?)\s*;?\s*$/);if(!m)throw new Error('找不到 TUTU_BOOTSTRAP 資料');return JSON.parse(m[1].replace(/;\s*$/,''));}
 $$('.side nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $$('[data-jump]').forEach(b=>b.onclick=()=>{if(!showPage(b.dataset.jump))return;if(b.dataset.jump==='gallery')editWork();if(b.dataset.jump==='news')editNews();});
@@ -97,14 +97,31 @@ $('#clear-local').onclick=()=>{if(confirm('確定清除這台裝置的本機草�
 render();
 if(pages[location.hash.slice(1)])showPage(location.hash.slice(1));
 
+const BACKUP_KEY='teacher-tutu-last-backup-at';
+function backupReminder(){
+ try{
+  const last=Number(localStorage.getItem(BACKUP_KEY)||0);
+  if(!last)return '尚未記錄備份時間，發布前建議先下載完整備份 JSON';
+  const days=Math.floor((Date.now()-last)/86400000);
+  return days>=7?`上次備份已是 ${days} 天前，建議重新下載完整備份 JSON`:`上次備份：${new Date(last).toLocaleDateString('zh-TW')}`;
+ }catch{return '發布前建議先下載完整備份 JSON';}
+}
 function renderPublishChecks(){
+ const products=site.lineProducts||[],news=site.news||[];
+ const productUrlOk=p=>{try{return window.TutuContent.productFromUrl(p.url).id===p.id;}catch{return false;}};
  const checks=[
   ['LINE 商店網址',/^https:\/\//.test(site.settings?.lineUrl||'')],
   ['品牌故事已填寫',Boolean((site.settings?.storyText||'').trim())],
-  ['至少 1 則公開消息',(site.news||[]).some(n=>n.published!==false)],
+  ['至少 1 則公開消息',news.some(n=>n.published!==false)],
   ['至少 9 件公開作品',(site.gallery||[]).filter(w=>w.published!==false).length>=9],
   ['作品都有標題',(site.gallery||[]).every(w=>Boolean((w.title||'').trim()))],
-  ['沒有重複作品 ID',new Set((site.gallery||[]).map(w=>w.id)).size===(site.gallery||[]).length]
+  ['沒有重複作品 ID',new Set((site.gallery||[]).map(w=>w.id)).size===(site.gallery||[]).length],
+  ['沒有重複 LINE 貼圖 ID',new Set(products.map(p=>p.id)).size===products.length],
+  ['LINE 貼圖連結與編號一致',products.every(productUrlOk)],
+  ['LINE 貼圖都有封面圖',products.every(p=>Boolean((p.image||'').trim()))],
+  ['公開 LINE 貼圖都有名稱',products.filter(p=>p.published!==false).every(p=>Boolean((p.title||'').trim()))],
+  ['公告日期格式正確（YYYY-MM-DD）',news.every(n=>/^\d{4}-\d{2}-\d{2}$/.test(n.date||'')&&!Number.isNaN(Date.parse(n.date)))],
+  [backupReminder(),(()=>{try{const last=Number(localStorage.getItem(BACKUP_KEY)||0);return last>0&&(Date.now()-last)<7*86400000;}catch{return false;}})()]
  ];
  const el=document.querySelector('#publish-checks');if(el)el.innerHTML=checks.map(([t,ok])=>`<div class="check-item ${ok?'ok':'warn'}"><b>${ok?'✓':'!'}</b><span>${t}</span></div>`).join('');
 }

@@ -2,12 +2,12 @@
 (function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TutuContent=api;})(typeof window==='undefined'?globalThis:window,function(){
  'use strict';
  const imagePattern=/^(?:assets\/(?:works\/[\w-]+|[\w-]+)\.(?:webp|jpe?g|png)|data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=\r\n]+)$/;
- const lineStoreProductIds=new Set(['38053435','37988109','37958263','37675366']);
+ const lineStoreProductIds=new Set(['38750667','38610942','38431784','38053435','37988109','37958263','37675366']);
  const lineStoreCoverUrls=new Set([...lineStoreProductIds].map(id=>'https://stickershop.line-scdn.net/stickershop/v1/product/'+id+'/LINEStorePC/main.png?v=1'));
  const isLineStoreCover=value=>lineStoreCoverUrls.has(value);
  const defaultCharacters=Object.freeze([
-  {id:'boy',name:'男塗塗',description:'活潑、好奇，總想第一個探索新鮮事。',image:'assets/tutu-boy.webp',imageAlt:'男塗塗',tone:'ice',published:true},
-  {id:'girl',name:'女塗塗',description:'開朗、熱情，喜歡把祝福送給每個人。',image:'assets/tutu-girl.webp',imageAlt:'女塗塗',tone:'pink',published:true},
+  {id:'boy',name:'藍寶',description:'活潑、好奇，總想第一個探索新鮮事。',image:'assets/tutu-boy.webp',imageAlt:'藍寶',tone:'ice',published:true},
+  {id:'girl',name:'桃寶',description:'開朗、熱情，喜歡把祝福送給每個人。',image:'assets/tutu-girl.webp',imageAlt:'桃寶',tone:'pink',published:true},
   {id:'xiaolan',name:'小藍姐姐',description:'藍色雙馬尾、藍色洋裝，帶著笑容加入塗塗的夥伴。',image:'assets/xiaolan-sister.png',imageAlt:'小藍姐姐，藍色雙馬尾與藍色洋裝的蠟筆角色',tone:'ice',published:true},
   {id:'lantian',name:'藍田老師',description:'戴著藍框眼鏡，陪大家上課、點名，一起認真學習。',image:'assets/works/lantian-32044.png',imageAlt:'藍田老師，戴著藍框眼鏡、舉手提醒上課的蠟筆角色',link:'#gallery',linkText:'看看老師的教學日常　↗',gallerySeries:'藍田老師的教學日常',tone:'ice',published:true}
  ].map(Object.freeze));
@@ -75,7 +75,7 @@
  }
  // Bring this release's additions into older drafts once, without overwriting edits.
  function syncLineStoreAdditions(local,published){
-  const revision='20261127-line-catalog-v1';
+  const revision='20261222-line-catalog-v2';
   if(!local||published?.lineStoreAdditionsRevision!==revision||local.lineStoreAdditionsRevision===revision||!Array.isArray(published.lineProducts))return local;
   const current=local.lineProducts;
   if(current!==undefined&&!Array.isArray(current))return local;
@@ -125,7 +125,7 @@
    const u=new URL(String(value).trim());if(u.protocol!=='https:'||u.username||u.password)throw 0;
    const match=u.hostname==='store.line.me'?u.pathname.match(/^\/stickershop\/product\/(\d{1,20})\/zh-Hant\/?$/):u.hostname==='line.me'?u.pathname.match(/^\/S\/sticker\/(\d{1,20})\/?$/):null;
    if(!match)throw 0;const id=match[1];return {id,url:`https://store.line.me/stickershop/product/${id}/zh-Hant`};
-  }catch{throw new Error('請填寫正確的 LINE 貼圖商品網址。');}
+  }catch{throw new Error('LINE 貼圖商品網址格式不正確。請貼上 store.line.me/stickershop/product/商品編號/zh-Hant 或 line.me/S/sticker/商品編號 格式的連結。');}
  }
  function text(item,key,label,max,required=false){const v=item[key];if(v===undefined&&!required)return;if(typeof v!=='string'||v.length>max||(required&&!v.trim()))throw new Error(label+'格式不正確或字數超過限制。');}
  function common(item,label){

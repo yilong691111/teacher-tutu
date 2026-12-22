@@ -6,9 +6,9 @@ window.TUTU_BOOTSTRAP = {
     "heroTitle": "每一筆歪歪的線，都是最真實的快樂。",
     "heroDescription": "塗塗的日常，從孩子用蠟筆畫下的笑臉開始。保留原始的藍色線條，讓天馬行空的想像，陪大家一起成長、過節、說祝福。",
     "storyTitle": "塗塗的故事",
-    "storyText": "塗塗的起點，是一張孩子的畫。沒有制式的比例、沒有整齊的線條，只有那個年紀最直接的想像。後來，這張畫慢慢長出了男塗塗、女塗塗，以及各種日常和節慶裡的表情。塗塗希望保留原圖形、蠟筆筆觸與純真的快樂，讓每個平凡日子都值得被記下。",
+    "storyText": "塗塗的起點，是一張孩子的畫。沒有制式的比例、沒有整齊的線條，只有那個年紀最直接的想像。後來，這張畫慢慢長出了藍寶、桃寶，以及各種日常和節慶裡的表情。塗塗希望保留原圖形、蠟筆筆觸與純真的快樂，讓每個平凡日子都值得被記下。",
     "lineUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
-    "siteNotice": "七年級成語貼圖 1–5 上架！讓孩子在聊天過程中，就能活用成語。",
+    "siteNotice": "39 款 LINE 貼圖完整上架！最新：小藍姐姐 宮廷生活。",
     "festivalTitle": "塗塗的日常",
     "festivalSubtitle": "羊年賀歲祝福",
     "festivalDescription": "紅色賀年服裝、藍色蠟筆祝福字、童趣的喜怒哀樂——這是一份來自塗塗的暖心新年禮物。",
@@ -19,6 +19,16 @@ window.TUTU_BOOTSTRAP = {
     "festivalImage": "assets/works/031.webp"
   },
   "news": [
+    {
+      "id": "n20261222-line-catalog-39",
+      "title": "39 款 LINE 貼圖完整上架，官網目錄同步更新",
+      "category": "作品更新",
+      "date": "2026-12-22",
+      "body": "塗塗老師 LINE 貼圖作者頁現有 39 款作品，官網目錄已同步補齊最新三款：小藍姐姐 宮廷生活、塗塗老師 排位貼圖2、藍寶、桃寶 排位貼圖。從七年級成語、校園日常到節慶祝福，挑一輯喜歡的塗塗，讓聊天多一點蠟筆的好心情。",
+      "link": "#line-catalog",
+      "linkText": "瀏覽 39 款 LINE 貼圖 →",
+      "published": true
+    },
     {
       "id": "nmw59ut4m",
       "title": "《塗塗世界著色本》 全新上架",
@@ -149,6 +159,79 @@ window.TUTU_BOOTSTRAP = {
     }
   ],
   "lineProducts": [
+    {
+      "id": "38750667",
+      "title": "小藍姐姐 宮廷生活",
+      "category": "日常",
+      "description": "小藍姐姐換上宮廷造型，陪你把日常對話說得有模有樣。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/38750667/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38750667/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/38750667/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-12-22",
+      "published": true,
+      "catalogTags": {
+        "topic": "daily",
+        "characters": [
+          "小藍姐姐"
+        ],
+        "holidays": [],
+        "situations": [
+          "日常",
+          "問候"
+        ]
+      }
+    },
+    {
+      "id": "38610942",
+      "title": "塗塗老師 排位貼圖2",
+      "category": "日常",
+      "description": "塗塗老師陪你上分，排位時刻也要保持好心情。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/38610942/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38610942/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/38610942/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-12-22",
+      "published": true,
+      "catalogTags": {
+        "topic": "daily",
+        "characters": [
+          "塗塗老師"
+        ],
+        "holidays": [],
+        "situations": [
+          "日常",
+          "加油"
+        ]
+      }
+    },
+    {
+      "id": "38431784",
+      "title": "藍寶、桃寶 排位貼圖",
+      "category": "日常",
+      "description": "藍寶、桃寶陪你一起排位，輸贏都有人陪。",
+      "author": "塗塗老師",
+      "url": "https://store.line.me/stickershop/product/38431784/zh-Hant",
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38431784/LINEStorePC/main.png?v=1",
+      "sourceAuthorUrl": "https://store.line.me/stickershop/author/5947333/zh-Hant",
+      "sourceImageUrl": "https://stickershop.line-scdn.net/stickershop/v1/product/38431784/LINEStorePC/main.png?v=1",
+      "checkedDate": "2026-12-22",
+      "published": true,
+      "catalogTags": {
+        "topic": "daily",
+        "characters": [
+          "藍寶",
+          "桃寶"
+        ],
+        "holidays": [],
+        "situations": [
+          "日常",
+          "陪伴"
+        ]
+      }
+    },
     {
       "id": "38053435",
       "title": "小藍姐姐的負能量",
@@ -926,7 +1009,7 @@ window.TUTU_BOOTSTRAP = {
       "name": "藍寶",
       "description": "♊ 雙子座 B 型  | 點子滿滿的好奇探索家\n每個「為什麼」，都是冒險的開始，個性活潑、好奇、想像力豐富，喜歡嘗試新鮮事。偶爾容易分心，腦袋裡總有下一個點子。\n口頭禪：「欸！我們來試試看！」",
       "image": "assets/works/upload-bdff061c0548fcc966605b91d27a17c3df304f2e5a793ec3603ca525431f415c.webp",
-      "imageAlt": "男塗塗",
+      "imageAlt": "藍寶",
       "tone": "ice",
       "published": true,
       "link": "",
@@ -938,7 +1021,7 @@ window.TUTU_BOOTSTRAP = {
       "name": "桃寶",
       "description": "♌ 獅子座 O 型 | 散播快樂的祝福小太陽\n把平凡的日子，過成值得慶祝的日子，個性開朗、熱情、喜歡分享，擅長替大家加油。偶爾太想讓大家開心，會把自己的失落藏起來。\n口頭禪：「這個也值得慶祝呀！」",
       "image": "assets/works/upload-6de0a83772d81ee3d5c6a10602f6fc30d816250b3ba70bf35219d3dbed97e6e6.webp",
-      "imageAlt": "女塗塗",
+      "imageAlt": "桃寶",
       "tone": "pink",
       "published": true,
       "link": "",
@@ -1029,6 +1112,30 @@ window.TUTU_BOOTSTRAP = {
   ],
   "mediaLibrary": [
     {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38750667/LINEStorePC/main.png?v=1",
+      "name": "小藍姐姐 宮廷生活",
+      "category": "LINE 貼圖",
+      "alt": "小藍姐姐 宮廷生活 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38610942/LINEStorePC/main.png?v=1",
+      "name": "塗塗老師 排位貼圖2",
+      "category": "LINE 貼圖",
+      "alt": "塗塗老師 排位貼圖2 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "image": "https://stickershop.line-scdn.net/stickershop/v1/product/38431784/LINEStorePC/main.png?v=1",
+      "name": "藍寶、桃寶 排位貼圖",
+      "category": "LINE 貼圖",
+      "alt": "藍寶、桃寶 排位貼圖 貼圖封面",
+      "width": 240,
+      "height": 240
+    },
+    {
       "image": "assets/works/upload-6de0a83772d81ee3d5c6a10602f6fc30d816250b3ba70bf35219d3dbed97e6e6.webp",
       "name": "塗塗女孩",
       "category": "角色",
@@ -1038,7 +1145,7 @@ window.TUTU_BOOTSTRAP = {
       "image": "assets/works/063.webp",
       "name": "桃寶",
       "category": "人物夥伴",
-      "alt": "女塗塗"
+      "alt": "桃寶"
     },
     {
       "image": "assets/works/festival-christmas-20261225.png",
@@ -1798,5 +1905,5 @@ window.TUTU_BOOTSTRAP = {
   "characterProfilesRevision": "20261108-character-profiles-v1",
   "christmasWorksRevision": "20261115-christmas-works-v2",
   "festivalSingleImageRevision": "20261115-festival-single-image-v1",
-  "lineStoreAdditionsRevision": "20261127-line-catalog-v1"
+  "lineStoreAdditionsRevision": "20261222-line-catalog-v2"
 };
